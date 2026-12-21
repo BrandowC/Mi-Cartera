@@ -73,7 +73,8 @@
           "color": "#FF6F61"
         }
       ],
-      "expo-video"
+      "expo-video",
+      "expo-asset"
     ]
   }
 }

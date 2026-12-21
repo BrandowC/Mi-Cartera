@@ -8,6 +8,9 @@ import { leerImagen } from './ocr.js';
 const config = cargarConfig();
 const app = await crearApp({ config, db: await abrirBase(config.base), enviarCodigo: crearCorreo(config), leerImagen });
 
+// Mientras el servidor esté despierto, revisa los avisos cada minuto.
+setInterval(() => app.locals.revisarAvisos().catch((e) => console.error('Avisos:', e.message)), 60_000);
+
 app.listen(config.puerto, '0.0.0.0', (error) => {
   if (error) throw error;
   console.log(`Servidor de Mi Cartera listo en el puerto ${config.puerto}`);

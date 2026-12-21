@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 import { Seccion } from '@/components/Basicos';
 import { Boton } from '@/components/Boton';
 import { Chips, Interruptor } from '@/components/Opciones';
@@ -7,11 +8,12 @@ import { Pantalla } from '@/components/Pantalla';
 import { Tarjeta } from '@/components/Tarjeta';
 import { TarjetaPerfil } from '@/components/TarjetaPerfil';
 import { Texto } from '@/components/Texto';
+import { useResumenes } from '@/hooks/useResumenes';
 import { useSesion } from '@/hooks/useSesion';
 import { useStore } from '@/hooks/useStore';
 import { exportarExcel } from '@/utils/archivos';
 import { avisar, confirmar, mensajeDeError } from '@/utils/dialogos';
-import { hayNotificaciones, pedirPermiso } from '@/utils/recordatorios';
+import { hayNotificaciones, pedirPermiso, permisoDado, probarAviso, programarRecordatorios } from '@/utils/recordatorios';
 import { estadoBiometria, pedirBiometria, type EstadoBiometria } from '@/utils/seguridad';
 
 export default function Ajustes() {
@@ -21,6 +23,8 @@ export default function Ajustes() {
   const salir = useSesion((s) => s.salir);
   const [biometria, setBiometria] = useState<EstadoBiometria | null>(null);
   const [exportando, setExportando] = useState(false);
+  const resumenes = useResumenes();
+  const [permiso, setPermiso] = useState(permisoDado);
 
   useEffect(() => {
     estadoBiometria()
@@ -34,6 +38,17 @@ export default function Ajustes() {
       return;
     }
     await cambiar({ recordatorios: activar });
+    setPermiso(permisoDado());
+    // En la web el ajuste puede no cambiar (ya estaba activado) y aun así falta registrar el celular.
+    if (Platform.OS === 'web' && activar) await programarRecordatorios(resumenes, useStore.getState().hoy, true, ajustes.horaRecordatorio);
+  };
+
+  const probar = async () => {
+    try {
+      await probarAviso();
+    } catch (e) {
+      avisar('No se pudo probar', mensajeDeError(e));
+    }
   };
 
   const usarBiometria = async (activar: boolean) => {
@@ -72,8 +87,8 @@ export default function Ajustes() {
       <Tarjeta>
         {hayNotificaciones ? (
           <>
-            <Interruptor titulo="Avisarme los cobros del día" valor={ajustes.recordatorios} onChange={recordatorios} />
-            {ajustes.recordatorios ? (
+            <Interruptor titulo="Avisarme los cobros del día" valor={ajustes.recordatorios && permiso} onChange={recordatorios} />
+            {ajustes.recordatorios && permiso ? (
               <Chips
                 valor={String(ajustes.horaRecordatorio)}
                 onChange={(h) => cambiar({ horaRecordatorio: Number(h) })}
@@ -83,9 +98,12 @@ export default function Ajustes() {
             <Texto tipo="pequena" suave>
               Suena a esa hora solo los días en que vence alguna cuota. Un día sin cobros no avisa. Si hay plata atrasada, el aviso también la menciona. Si ya cobraste, no avisa.
             </Texto>
+            {Platform.OS === 'web' && ajustes.recordatorios && permiso ? (
+              <Boton variante="secundario" icono="notifications" titulo="Enviar aviso de prueba" onPress={probar} />
+            ) : null}
           </>
         ) : (
-          <Texto suave>Las notificaciones funcionan en el celular.</Texto>
+          <Texto suave>Para recibir avisos, instala la app en la pantalla de inicio y ábrela desde su ícono. En iPhone se necesita iOS 16.4 o superior.</Texto>
         )}
       </Tarjeta>
 

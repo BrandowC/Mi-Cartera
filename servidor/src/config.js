@@ -21,6 +21,8 @@ export function cargarConfig(env = process.env) {
   if (produccion && !env.DATABASE_URL) throw new Error('Falta DATABASE_URL (la dirección de la base en Neon).');
 
   return {
+    // Quien responde por los avisos (lo pide el estándar Web Push).
+    contacto: env.RENDER_EXTERNAL_URL || 'https://github.com/BrandowC/Mi-Cartera',
     produccion,
     puerto: Number(env.PORT) || 4000,
     base: { url: env.DATABASE_URL || '', carpeta: join(carpeta, 'postgres') },

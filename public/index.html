@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>Mi Cartera</title>
     <meta name="theme-color" content="#0B232D" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -17,6 +17,14 @@
       html, body { height: 100%; }
       body { overflow: hidden; background: #0B232D; }
       #root { display: flex; height: 100%; flex: 1; }
+      /* La pantalla queda quieta: sin rebote, sin arrastrar y sin agrandarse al escribir. */
+      html, body { overflow: hidden; overscroll-behavior: none; touch-action: manipulation; }
+      body { position: fixed; top: 0; left: 0; width: 100%; margin: 0; }
+      input, textarea, select { font-size: 16px !important; }
+      /* Instalada en iPhone, "100%" deja una franja vacía abajo: hay que usar el alto de la pantalla. */
+      @media (display-mode: standalone) {
+        html, body, #root { height: 100vh; }
+      }
       /* El navegador pone su propio ojo en las contraseñas; la app ya trae el suyo. */
       input::-ms-reveal, input::-ms-clear { display: none; }
       input::-webkit-credentials-auto-fill-button { visibility: hidden; display: none !important; pointer-events: none; position: absolute; right: 0; }
@@ -25,6 +33,15 @@
       if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
         window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js'); });
       }
+    </script>
+    <script>
+      // Al cerrar el teclado, el iPhone a veces deja la pantalla corrida: se regresa a su sitio.
+      document.addEventListener('focusout', function () {
+        setTimeout(function () {
+          var activo = document.activeElement;
+          if (!activo || (activo.tagName !== 'INPUT' && activo.tagName !== 'TEXTAREA')) window.scrollTo(0, 0);
+        }, 50);
+      });
     </script>
   </head>
   <body>

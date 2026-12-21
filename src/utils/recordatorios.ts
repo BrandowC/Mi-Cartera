@@ -52,6 +52,10 @@ async function reprogramar(resumenes: Resumen[], hoy: string, activo: boolean, h
   }
 }
 
+/** Solo la versión web usa estas dos; en el celular los avisos son locales. */
+export async function probarAviso(): Promise<void> {}
+export const permisoDado = () => true;
+
 let cola: Promise<void> = Promise.resolve();
 
 export function programarRecordatorios(resumenes: Resumen[], hoy: string, activo: boolean, hora: number): Promise<void> {

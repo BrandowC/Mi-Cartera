@@ -20,6 +20,19 @@ const ESQUEMA = `
     expira TIMESTAMPTZ NOT NULL,
     intentos INTEGER NOT NULL DEFAULT 0
   );
+  CREATE TABLE IF NOT EXISTS ajustes_servidor (clave TEXT PRIMARY KEY, valor TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS suscripciones (
+    endpoint TEXT PRIMARY KEY,
+    usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    p256dh TEXT NOT NULL,
+    auth TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS avisos (
+    endpoint TEXT NOT NULL REFERENCES suscripciones(endpoint) ON DELETE CASCADE,
+    cuando TIMESTAMPTZ NOT NULL,
+    titulo TEXT NOT NULL,
+    cuerpo TEXT NOT NULL
+  );
 `;
 
 /**

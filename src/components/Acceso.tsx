@@ -2,7 +2,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSesion } from '@/hooks/useSesion';
@@ -153,7 +153,9 @@ export function Acceso() {
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: espacio.xl, paddingTop: margenes.top + espacio.xl, paddingBottom: margenes.bottom + espacio.xl, gap: espacio.xxl }}
+          contentContainerStyle={{ flexGrow: 1,
+            // En la web el formulario va arriba: así el teclado no lo tapa ni obliga a mover la pantalla.
+            justifyContent: Platform.OS === 'web' ? 'flex-start' : 'center', padding: espacio.xl, paddingTop: margenes.top + espacio.xl, paddingBottom: margenes.bottom + espacio.xl, gap: espacio.l }}
         >
           <Texto negrita color="#FFFFFF" centrado style={{ fontSize: 34 }}>{NOMBRE_APP}</Texto>
           <Animated.View entering={FadeInDown.duration(450)} style={{ width: '100%', maxWidth: 420, alignSelf: 'center' }}>

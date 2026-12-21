@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Tabs } from 'expo-router/js-tabs';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Icono } from '@/components/Boton';
 import { useTema } from '@/hooks/useTema';
@@ -17,6 +17,8 @@ const PESTANAS: { nombre: string; titulo: string; icono: Icono; iconoActivo: Ico
 export default function BarraPrincipal() {
   const c = useTema();
   const margenes = useSafeAreaInsets();
+  // En la PWA del iPhone los íconos bajan un poco hacia la barra de inicio.
+  const abajo = Platform.OS === 'web' ? Math.max(margenes.bottom - 14, 4) : Math.max(margenes.bottom, 4);
   return (
     <Tabs
       screenOptions={{
@@ -30,7 +32,7 @@ export default function BarraPrincipal() {
         tabBarIconStyle: { height: 26 },
         tabBarItemStyle: { paddingVertical: 0 },
         // Barra compacta pegada al borde, como la de WhatsApp.
-        tabBarStyle: { height: 54 + margenes.bottom, paddingTop: 6, paddingBottom: Math.max(margenes.bottom, 4), borderTopWidth: 0 },
+        tabBarStyle: { height: 54 + abajo, paddingTop: 6, paddingBottom: abajo, borderTopWidth: 0 },
         tabBarBackground: () => (
           <LinearGradient colors={c.degradado} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
         ),

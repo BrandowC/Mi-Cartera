@@ -3,6 +3,7 @@ import {
   cifrarClave, crearAccessToken, crearLimite, huellaDe, huellaDeCodigo, iguales, leerAccessToken,
   nuevoCodigo, nuevoRefreshToken, verificarClave,
 } from './seguridad.js';
+import { avisar, cargarLlaves, crearEnvio, direccionPermitida, enviarPendientes } from './avisos.js';
 
 const DIAS_SESION = 60;
 const MINUTOS_CODIGO = 15;
@@ -38,8 +39,11 @@ const nombreValido = (valor) => {
 
 const texto = (valor) => (typeof valor === 'string' && valor.length <= 512 ? valor : '');
 
-export async function crearApp({ config, db, enviarCodigo, leerImagen }) {
+export async function crearApp({ config, db, enviarCodigo, leerImagen, enviarAviso }) {
   const app = express();
+  const llaves = await cargarLlaves(db);
+  const mandar = enviarAviso ?? crearEnvio(llaves, config.contacto);
+  app.locals.revisarAvisos = () => enviarPendientes(db, mandar);
   app.disable('x-powered-by');
   if (config.confiarProxy) app.set('trust proxy', 1);
 
@@ -51,6 +55,7 @@ export async function crearApp({ config, db, enviarCodigo, leerImagen }) {
     olvideCorreo: crearLimite(3, 15),
     restablecer: crearLimite(20, 15),
     foto: crearLimite(40, 60),
+    avisos: crearLimite(120, 15),
   };
   const frenar = (permitido) => {
     if (!permitido) throw new Fallo(429, 'Demasiados intentos. Espera unos minutos.');
@@ -227,6 +232,51 @@ export async function crearApp({ config, db, enviarCodigo, leerImagen }) {
       throw new Fallo(400, 'La contraseña no es correcta.');
     }
     await db.filas('DELETE FROM usuarios WHERE id = $1', [req.usuario.id]);
+    res.json({ ok: true });
+  });
+
+  app.get('/avisos/llave', (_req, res) => res.json({ llave: llaves.publicKey }));
+
+  /** La llama un reloj externo para despertar el servidor. Solo envía lo que ya tocaba. */
+  app.get('/avisos/revisar', async (_req, res) => {
+    await app.locals.revisarAvisos();
+    res.json({ ok: true });
+  });
+
+  /** Reemplaza los avisos programados de este celular. */
+  app.post('/avisos', conCuenta, async (req, res) => {
+    frenar(limites.avisos(req.usuario.id));
+    const { endpoint, keys } = req.body?.suscripcion ?? {};
+    const p256dh = texto(keys?.p256dh);
+    const auth = texto(keys?.auth);
+    if (!direccionPermitida(texto(endpoint)) || !p256dh || !auth) throw new Fallo(400, 'No se pudo registrar este celular para los avisos.');
+    const lista = (Array.isArray(req.body.avisos) ? req.body.avisos.slice(0, 40) : [])
+      .map((a) => ({ cuando: new Date(a?.cuando), titulo: texto(a?.titulo), cuerpo: texto(a?.cuerpo) }))
+      .filter((a) => !Number.isNaN(a.cuando.getTime()) && a.cuando > new Date() && a.titulo);
+    await db.filas(
+      `INSERT INTO suscripciones (endpoint, usuario_id, p256dh, auth) VALUES ($1, $2, $3, $4)
+       ON CONFLICT (endpoint) DO UPDATE SET usuario_id = excluded.usuario_id, p256dh = excluded.p256dh, auth = excluded.auth`,
+      [endpoint, req.usuario.id, p256dh, auth],
+    );
+    await db.filas('DELETE FROM avisos WHERE endpoint = $1', [endpoint]);
+    for (const a of lista) {
+      await db.filas('INSERT INTO avisos (endpoint, cuando, titulo, cuerpo) VALUES ($1, $2, $3, $4)', [endpoint, a.cuando, a.titulo, a.cuerpo]);
+    }
+    res.json({ ok: true, programados: lista.length });
+  });
+
+  app.post('/avisos/prueba', conCuenta, async (req, res) => {
+    frenar(limites.avisos(req.usuario.id));
+    const [fila] = await db.filas('SELECT * FROM suscripciones WHERE endpoint = $1 AND usuario_id = $2', [texto(req.body?.endpoint), req.usuario.id]);
+    if (!fila || !(await avisar(db, mandar, fila, { titulo: 'Mi Cartera', cuerpo: 'Los avisos ya funcionan en este celular.' }))) {
+      throw new Fallo(400, 'No pudimos enviar el aviso. Apaga y enciende los avisos.');
+    }
+    res.json({ ok: true });
+  });
+
+  /** Sin sesión, porque se usa al cerrarla: la dirección del celular es secreta y sirve de llave. */
+  app.delete('/avisos', async (req, res) => {
+    await db.filas('DELETE FROM suscripciones WHERE endpoint = $1', [typeof req.body?.endpoint === 'string' ? req.body.endpoint : '']);
     res.json({ ok: true });
   });
 

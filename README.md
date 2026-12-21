@@ -17,6 +17,9 @@ Ninguna clave va en el código ni en GitHub: solo en las variables de entorno de
 4. Cuando existan las dos direcciones: en *mi-cartera-api* pon `ORIGENES` = dirección de la app, y en *mi-cartera* pon `EXPO_PUBLIC_API_URL` = dirección de la API (ambas con `https://` y sin `/` al final). En la app usa *Manual Deploy > Deploy latest commit* para que tome el valor.
 5. En el celular abre la dirección de la app. Android: menú > *Instalar app*. iPhone: Safari > Compartir > *Agregar a inicio*.
 
+### Avisos de cobro en la PWA
+Se activan en *Ajustes > Recordatorios* con la app **instalada** (iPhone: iOS 16.4 o superior). El servidor los envía a su hora, pero en el plan gratis se duerme: crea en <https://cron-job.org> una tarea cada 10 minutos hacia `https://TU-API.onrender.com/avisos/revisar`. En Neon queda solo el texto del aviso (cantidad y valor de los cobros), no los clientes.
+
 Plan gratis: el servidor se duerme tras 15 minutos sin uso y el primer ingreso puede tardar cerca de un minuto.
 
 ## 0. Encender el servidor (necesario para entrar la primera vez)

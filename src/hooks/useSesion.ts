@@ -161,6 +161,18 @@ export const useSesion = create<Estado>((set, get) => {
   };
 });
 
+/** Petición con la sesión abierta; si el token venció, lo renueva y reintenta. */
+export async function pedirConSesion<T>(ruta: string, cuerpo: object): Promise<T> {
+  const enviar = () => pedir<T>(ruta, cuerpo, { token: tokens.access, espera: 60_000 });
+  try {
+    return await enviar();
+  } catch (e) {
+    if (!(e instanceof ErrorApi) || e.estado !== 401) throw e;
+    await useSesion.getState().renovarSesion();
+    return await enviar();
+  }
+}
+
 /** Envía una foto al servidor y devuelve el texto que encontró. */
 export async function leerFotoEnServidor(imagen: string): Promise<string> {
   const enviar = () => pedir<{ texto: string }>('/ocr', { imagen }, { token: tokens.access, espera: 90_000 });
