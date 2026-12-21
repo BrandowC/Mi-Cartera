@@ -39,3 +39,12 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Claves y datos: nunca se suben
+.env
+.env.*
+!.env.example
+*.secreto
+*.db
+*.sqlite
+servidor/datos/
