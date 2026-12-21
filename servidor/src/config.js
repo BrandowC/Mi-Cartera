@@ -27,8 +27,8 @@ export function cargarConfig(env = process.env) {
     secreto,
     origenes: (env.ORIGENES || '').split(',').map((o) => o.trim()).filter(Boolean),
     confiarProxy: env.TRUST_PROXY === '1',
-    // En Render gratis los puertos de correo (SMTP) están cerrados: se envía por la API de Brevo.
-    brevo: env.BREVO_API_KEY ? { clave: env.BREVO_API_KEY, remitente: env.CORREO_REMITENTE || '' } : null,
+    // En Render gratis los puertos de correo (SMTP) están cerrados: se envía con Gmail por HTTPS.
+    gmail: env.GMAIL_SCRIPT_URL ? { url: env.GMAIL_SCRIPT_URL.trim(), clave: env.GMAIL_SCRIPT_CLAVE || '' } : null,
     smtp: env.SMTP_HOST
       ? {
           host: env.SMTP_HOST,

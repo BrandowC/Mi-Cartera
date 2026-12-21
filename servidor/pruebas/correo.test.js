@@ -78,19 +78,17 @@ test('un correo que no tiene cuenta no recibe nada', async () => {
   assert.equal(recibidos.length, antes);
 });
 
-test('con Brevo el correo sale por HTTPS con la clave en la cabecera', async (t) => {
+test('con Gmail (Apps Script) viajan la clave, el correo y el código, y se nota si falla', async (t) => {
   const llamadas = [];
+  let respuesta = { ok: true };
   t.mock.method(globalThis, 'fetch', async (direccion, opciones) => {
     llamadas.push({ direccion, opciones });
-    return new Response('{}', { status: 201 });
+    return new Response(JSON.stringify(respuesta));
   });
-  const brevo = { clave: 'clave-de-prueba', remitente: 'app@ejemplo.test' };
-  await crearCorreo({ brevo, produccion: true })('cliente@ejemplo.test', '123456');
-  const [{ direccion, opciones }] = llamadas;
-  assert.equal(direccion, 'https://api.brevo.com/v3/smtp/email');
-  assert.equal(opciones.headers['api-key'], 'clave-de-prueba');
-  const cuerpo = JSON.parse(opciones.body);
-  assert.equal(cuerpo.sender.email, 'app@ejemplo.test');
-  assert.deepEqual(cuerpo.to, [{ email: 'cliente@ejemplo.test' }]);
-  assert.match(cuerpo.textContent, /123456/);
+  const enviar = crearCorreo({ gmail: { url: 'https://script.ejemplo.test/exec', clave: 'clave-de-prueba' }, produccion: true });
+  await enviar('cliente@ejemplo.test', '123456');
+  assert.equal(llamadas[0].direccion, 'https://script.ejemplo.test/exec');
+  assert.deepEqual(JSON.parse(llamadas[0].opciones.body), { clave: 'clave-de-prueba', correo: 'cliente@ejemplo.test', codigo: '123456' });
+  respuesta = { ok: false, error: 'clave incorrecta' };
+  await assert.rejects(enviar('cliente@ejemplo.test', '123456'), /clave incorrecta/);
 });

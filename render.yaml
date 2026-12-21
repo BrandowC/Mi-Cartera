@@ -17,8 +17,8 @@ services:
       - { key: TRUST_PROXY, value: "1" }
       - { key: JWT_SECRET, generateValue: true }
       - { key: DATABASE_URL, sync: false }
-      - { key: BREVO_API_KEY, sync: false }
-      - { key: CORREO_REMITENTE, sync: false }
+      - { key: GMAIL_SCRIPT_URL, sync: false }
+      - { key: GMAIL_SCRIPT_CLAVE, sync: false }
       - { key: ORIGENES, sync: false }
 
   # La app (PWA)

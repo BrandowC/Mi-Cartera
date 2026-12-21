@@ -15,5 +15,5 @@ app.listen(config.puerto, '0.0.0.0', (error) => {
   for (const red of Object.values(networkInterfaces()).flat()) {
     if (red && red.family === 'IPv4' && !red.internal) console.log(`  En tu red Wi-Fi:    http://${red.address}:${config.puerto}`);
   }
-  if (!config.smtp && !config.brevo) console.log('  Correo sin configurar: los códigos de recuperación aparecerán aquí (solo en desarrollo).');
+  if (!config.smtp && !config.gmail) console.log('  Correo sin configurar: los códigos de recuperación aparecerán aquí (solo en desarrollo).');
 });

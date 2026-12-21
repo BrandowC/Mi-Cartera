@@ -14,35 +14,33 @@ function crearTransporte(smtp) {
   });
 }
 
-/** Envío por HTTPS con Brevo (sirve en hostings que bloquean SMTP). */
-async function enviarPorBrevo({ clave, remitente }, mensaje) {
-  const respuesta = await fetch('https://api.brevo.com/v3/smtp/email', {
+/** Envío por HTTPS a un Apps Script propio que manda el correo desde Gmail. */
+async function enviarPorGmail({ url, clave }, correo, codigo) {
+  const respuesta = await fetch(url, {
     method: 'POST',
-    headers: { 'api-key': clave, 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({
-      sender: { name: 'Mi Cartera', email: remitente },
-      to: [{ email: mensaje.to }],
-      subject: mensaje.subject,
-      textContent: mensaje.text,
-      htmlContent: mensaje.html,
-    }),
-    signal: AbortSignal.timeout(20_000),
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ clave, correo, codigo }),
+    signal: AbortSignal.timeout(30_000),
   });
-  if (!respuesta.ok) throw new Error(`Brevo respondió ${respuesta.status}: ${(await respuesta.text()).slice(0, 200)}`);
+  // Apps Script responde 200 aunque falle: hay que mirar el contenido.
+  const datos = await respuesta.json().catch(() => null);
+  if (!datos?.ok) throw new Error(`Gmail (Apps Script) no envió: ${datos?.error ?? `respuesta ${respuesta.status}; revisa que el acceso sea "Cualquier persona"`}`);
 }
 
-export function crearCorreo({ smtp, brevo, produccion }) {
-  const transporte = !brevo && smtp ? crearTransporte(smtp) : null;
+export function crearCorreo({ smtp, gmail, produccion }) {
+  const transporte = !gmail && smtp ? crearTransporte(smtp) : null;
 
   return async function enviarCodigo(correo, codigo) {
-    if (!transporte && !brevo) {
-      if (produccion) console.error('No se envió el código: falta BREVO_API_KEY (o SMTP) en la configuración');
+    if (gmail) return enviarPorGmail(gmail, correo, codigo);
+    if (!transporte) {
+      if (produccion) console.error('No se envió el código: falta GMAIL_SCRIPT_URL (o SMTP) en la configuración');
       else console.log(`
 [SOLO DESARROLLO] Código de recuperación para ${correo}: ${codigo}
 `);
       return;
     }
-    const mensaje = {
+    await transporte.sendMail({
+      from: smtp.from,
       to: correo,
       subject: 'Tu código para cambiar la contraseña de Mi Cartera',
       text: `Tu código es ${codigo}. Vence en 15 minutos.
@@ -51,20 +49,12 @@ Si no lo pediste, ignora este correo.`,
         <h2 style="margin:0 0 12px">Mi Cartera</h2><p>Usa este código para cambiar tu contraseña:</p>
         <p style="font-size:34px;letter-spacing:8px;color:#FFB08A;font-weight:bold">${codigo}</p>
         <p style="color:#9CC0CA">Vence en 15 minutos. Si no lo pediste, ignora este correo.</p></div>`,
-    };
-    if (brevo) await enviarPorBrevo(brevo, mensaje);
-    else await transporte.sendMail({ from: smtp.from, ...mensaje });
+    });
   };
 }
 
 /** Revisa que los datos del correo sirvan, sin enviar nada. */
-export async function verificarCorreo({ smtp, brevo }) {
-  if (brevo) {
-    if (!brevo.remitente) throw new Error('Falta CORREO_REMITENTE (el correo verificado en Brevo).');
-    const r = await fetch('https://api.brevo.com/v3/account', { headers: { 'api-key': brevo.clave } });
-    if (!r.ok) throw new Error(`Brevo rechazó la clave (${r.status}).`);
-    return;
-  }
-  if (!smtp) throw new Error('Falta BREVO_API_KEY o SMTP_HOST en el archivo .env');
+export async function verificarCorreo({ smtp }) {
+  if (!smtp) throw new Error('Falta SMTP_HOST en el archivo .env');
   await crearTransporte(smtp).verify();
 }

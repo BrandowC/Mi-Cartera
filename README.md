@@ -7,13 +7,13 @@ App para manejar préstamos y cobros: clientes, cuotas, abonos, renovaciones, mo
 
 Hecha con Expo (SDK 58), React Native, TypeScript, Expo Router, expo-sqlite y Zustand. Servidor con Node, Express, JWT y PostgreSQL (Neon).
 
-## Publicar la PWA (Neon + Brevo + Render)
+## Publicar la PWA (Neon + Gmail + Render)
 
 Ninguna clave va en el código ni en GitHub: solo en las variables de entorno de Render.
 
 1. **Neon** (<https://neon.tech>): crea un proyecto en la región *AWS US East (N. Virginia)*. En *Connect*, activa *Connection pooling* y copia la cadena `postgresql://...`. Esa es `DATABASE_URL`. Las tablas se crean solas al arrancar el servidor.
-2. **Brevo** (<https://brevo.com>): crea la cuenta, verifica tu correo en *Senders* (`CORREO_REMITENTE`) y crea una clave en *SMTP & API > API Keys* (`BREVO_API_KEY`). Si tienes activada la restricción por IP para las claves, desactívala.
-3. **Render** (<https://render.com>): *New + > Blueprint* y elige este repositorio. Llena `DATABASE_URL`, `BREVO_API_KEY` y `CORREO_REMITENTE`. Deja `ORIGENES` y `EXPO_PUBLIC_API_URL` para el paso 4.
+2. **Gmail**: en <https://script.google.com> crea un proyecto y pega `servidor/correo-gmail.gs`. En *Configuración del proyecto > Propiedades de la secuencia de comandos* agrega `CLAVE` con un texto largo inventado. Luego *Implementar > Nueva implementación > Aplicación web*, ejecutar como *Yo* y acceso *Cualquier persona*. Autoriza y copia la dirección que termina en `/exec`.
+3. **Render** (<https://render.com>): *New + > Blueprint* y elige este repositorio. Llena `DATABASE_URL`, `GMAIL_SCRIPT_URL` (la dirección `/exec`) y `GMAIL_SCRIPT_CLAVE` (la misma `CLAVE`). Deja `ORIGENES` y `EXPO_PUBLIC_API_URL` para el paso 4.
 4. Cuando existan las dos direcciones: en *mi-cartera-api* pon `ORIGENES` = dirección de la app, y en *mi-cartera* pon `EXPO_PUBLIC_API_URL` = dirección de la API (ambas con `https://` y sin `/` al final). En la app usa *Manual Deploy > Deploy latest commit* para que tome el valor.
 5. En el celular abre la dirección de la app. Android: menú > *Instalar app*. iPhone: Safari > Compartir > *Agregar a inicio*.
 
