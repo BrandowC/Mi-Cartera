@@ -116,3 +116,18 @@ test('plata que me prestaron: 1.000.000 al 3%', () => {
   assert.equal(r.interesPendiente, 30_000);
   assert.equal(r.proximaFecha, '2026-12-30');
 });
+
+test('los domingos no se cobra', () => {
+  // 2026-12-24 es jueves: el domingo 27 se salta.
+  const diario = calcularCuotas({ ...base, frecuencia: 'diario', numCuotas: 26, fechaInicio: '2026-12-24' });
+  assert.equal(diario.meses, 1);
+  assert.deepEqual(diario.cuotas.slice(0, 3).map((x) => x.fecha), ['2026-12-25', '2026-12-26', '2026-12-28']);
+  // Semanal entregado un domingo: se cobra cada lunes, sin correrse más.
+  const semanal = calcularCuotas({ ...base, frecuencia: 'semanal', fechaInicio: '2026-12-20' });
+  assert.deepEqual(semanal.cuotas.map((x) => x.fecha), ['2026-12-28', '2027-01-04', '2027-01-11', '2027-01-18']);
+  for (const frecuencia of LISTA_FRECUENCIAS) {
+    const c = calcularCuotas({ ...base, frecuencia, numCuotas: 60 });
+    assert.ok(c.cuotas.every((x) => new Date(x.fecha + 'T12:00:00').getDay() !== 0), frecuencia);
+    assert.equal(new Set(c.cuotas.map((x) => x.fecha)).size, 60, frecuencia);
+  }
+});

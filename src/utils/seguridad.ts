@@ -64,7 +64,7 @@ export async function estadoBiometria(): Promise<EstadoBiometria> {
 
   if (esWeb) {
     const disponible = await hayLectorWeb();
-    return { disponible, nombre: nombreLectorWeb(), motivo: disponible ? '' : 'Este equipo o navegador no tiene Face ID ni huella disponibles.' };
+    return { disponible, nombre: nombreLectorWeb(), motivo: disponible ? '' : 'No disponible aquí. Revisa que el celular tenga Face ID o huella activados y abre la app desde su ícono, Safari o Chrome (no desde WhatsApp).' };
   }
   if (Platform.OS === 'ios' && Constants.executionEnvironment === ExecutionEnvironment.StoreClient) {
     return { disponible: false, nombre: 'Face ID', motivo: 'Face ID no funciona en Expo Go. Estará en la app instalada.' };
@@ -97,10 +97,22 @@ export async function pedirBiometria(): Promise<boolean> {
   return resultado.success;
 }
 
+/** Dice por qué el celular no dejó crear la llave, para poder arreglarlo. */
+function explicarFalla(e: unknown): string {
+  const nombre = e instanceof Error ? e.name : 'Error';
+  const causa =
+    nombre === 'NotAllowedError'
+      ? 'Se canceló o el celular no lo permitió. En iPhone activa Ajustes > tu nombre > iCloud > Contraseñas (llavero). En Android, pon un bloqueo de pantalla y una cuenta de Google.'
+      : 'Abre la app desde su ícono o desde Safari o Chrome (no desde WhatsApp) y actualiza el celular.';
+  return `${causa} (${nombre})`;
+}
+
 /** Al encender el interruptor: en la web crea la llave; en el celular solo confirma. */
 export async function activarBiometria(): Promise<boolean> {
   if (!esWeb) return pedirBiometria();
-  const id = await crearLlaveWeb().catch(() => null);
+  const id = await crearLlaveWeb().catch((e) => {
+    throw new Error(explicarFalla(e));
+  });
   if (id) await almacen.escribir(claveHuella, id);
   return Boolean(id);
 }

@@ -1,9 +1,9 @@
 /** Reglas de negocio: cuotas, saldos, mora e intereses. Funciones puras. */
-import { diasEntre, sumarDias, sumarMeses } from './fechas';
+import { deISO, diasEntre, sumarDias, sumarMeses } from './fechas';
 import type { Cuota, FormaCobro, Frecuencia, Pago, Prestamo } from './tipos';
 
 export const FRECUENCIAS: Record<Frecuencia, { nombre: string; detalle: string; porMes: number; dias: number }> = {
-  diario: { nombre: 'Diario', detalle: 'Todos los días', porMes: 30, dias: 1 },
+  diario: { nombre: 'Diario', detalle: 'De lunes a sábado', porMes: 26, dias: 1 },
   cada5: { nombre: 'Cada 5 días', detalle: '6 cobros al mes', porMes: 6, dias: 5 },
   semanal: { nombre: 'Semanal', detalle: 'Cada 8 días, mismo día', porMes: 4, dias: 7 },
   quincenal: { nombre: 'Quincenal', detalle: 'Cada 15 días', porMes: 2, dias: 15 },
@@ -47,10 +47,25 @@ export interface Calculo {
   cuotas: CuotaCalculada[];
 }
 
+const esDomingo = (iso: string) => deISO(iso).getDay() === 0;
+
+/**
+ * Los domingos nunca se cobra. En los préstamos diarios se cuentan solo los días
+ * de lunes a sábado; en los demás, un cobro que caiga domingo pasa al lunes.
+ */
 export function fechaDeCuota(inicio: string, frecuencia: Frecuencia, numero: number): string {
-  return frecuencia === 'mensual'
+  if (frecuencia === 'diario') {
+    let fecha = inicio;
+    for (let cobros = 0; cobros < numero; ) {
+      fecha = sumarDias(fecha, 1);
+      if (!esDomingo(fecha)) cobros++;
+    }
+    return fecha;
+  }
+  const fecha = frecuencia === 'mensual'
     ? sumarMeses(inicio, numero)
     : sumarDias(inicio, FRECUENCIAS[frecuencia].dias * numero);
+  return esDomingo(fecha) ? sumarDias(fecha, 1) : fecha;
 }
 
 /** Reparte un total en n partes enteras que suman exactamente el total. */

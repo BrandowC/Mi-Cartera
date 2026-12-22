@@ -188,7 +188,7 @@ Ambas piden política de privacidad, capturas de pantalla y declarar qué datos 
 
 ## 4. Cómo hace las cuentas
 
-- **Interés simple mensual:** `monto × % × meses`. Los meses salen de las cuotas: diario 30 por mes, cada 5 días 6, semanal 4, quincenal 2, mensual 1.
+- **Interés simple mensual:** `monto × % × meses`. Los meses salen de las cuotas: diario 26 por mes (lunes a sábado), cada 5 días 6, semanal 4, quincenal 2, mensual 1. **Los domingos no se cobra:** un cobro que caiga domingo pasa al lunes.
 - **Fechas:** la primera cuota es un periodo después de la entrega. Semanal = 7 días (el mismo día de la semana).
 - **Redondeo:** las cuotas se redondean a $100 y la diferencia queda en la última.
 - **Abonos:** se aplican a las cuotas de la más antigua a la más nueva.

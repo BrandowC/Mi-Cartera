@@ -52,8 +52,10 @@ export default function Ajustes() {
   };
 
   const usarBiometria = async (activar: boolean) => {
-    if (activar && !(await activarBiometria())) {
-      avisar('No se activó', `No pudimos confirmar tu ${biometria?.nombre ?? 'huella'}.`);
+    try {
+      if (activar && !(await activarBiometria())) throw new Error('No pudimos confirmar que eres tú.');
+    } catch (e) {
+      avisar('No se activó', mensajeDeError(e));
       return;
     }
     await cambiar({ biometria: activar });
