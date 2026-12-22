@@ -14,7 +14,7 @@ import { useStore } from '@/hooks/useStore';
 import { exportarExcel } from '@/utils/archivos';
 import { avisar, confirmar, mensajeDeError } from '@/utils/dialogos';
 import { hayNotificaciones, pedirPermiso, permisoDado, probarAviso, programarRecordatorios } from '@/utils/recordatorios';
-import { estadoBiometria, pedirBiometria, type EstadoBiometria } from '@/utils/seguridad';
+import { activarBiometria, estadoBiometria, type EstadoBiometria } from '@/utils/seguridad';
 
 export default function Ajustes() {
   const ajustes = useStore((s) => s.ajustes);
@@ -52,8 +52,8 @@ export default function Ajustes() {
   };
 
   const usarBiometria = async (activar: boolean) => {
-    if (activar && !(await pedirBiometria())) {
-      avisar('No se activó', `No pudimos confirmar tu ${biometria?.nombre.toLowerCase() ?? 'huella'}.`);
+    if (activar && !(await activarBiometria())) {
+      avisar('No se activó', `No pudimos confirmar tu ${biometria?.nombre ?? 'huella'}.`);
       return;
     }
     await cambiar({ biometria: activar });
@@ -118,7 +118,7 @@ export default function Ajustes() {
         {ajustes.bloqueo ? (
           <>
             <Interruptor
-              titulo={`Usar ${biometria?.nombre.toLowerCase() ?? 'huella o Face ID'}`}
+              titulo={`Usar ${biometria?.nombre === 'Huella' ? 'huella' : (biometria?.nombre ?? 'huella o Face ID')}`}
               detalle={biometria?.disponible ? 'Entras sin escribir el PIN. El PIN sigue sirviendo.' : (biometria?.motivo ?? 'Revisando…')}
               valor={ajustes.biometria && Boolean(biometria?.disponible)}
               deshabilitado={!biometria?.disponible}

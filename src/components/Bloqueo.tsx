@@ -30,6 +30,7 @@ export function Bloqueo({ onAbrir, onOlvide }: { onAbrir: () => void; onOlvide: 
   }, [onAbrir]);
 
   useEffect(() => {
+    // En iPhone puede que no se abra solo: queda el botón "Usar huella o Face ID".
     if (biometria) conHuella();
   }, [biometria, conHuella]);
 
