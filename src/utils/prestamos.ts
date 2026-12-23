@@ -29,6 +29,8 @@ export interface EntradaCalculo {
   forma: FormaCobro;
   numCuotas: number;
   fechaInicio: string;
+  /** Valor de cuota ya acordado (préstamos que venían de antes). Manda sobre el interés. */
+  cuotaPactada?: number;
 }
 
 export interface CuotaCalculada {
@@ -40,6 +42,8 @@ export interface CuotaCalculada {
 
 export interface Calculo {
   meses: number;
+  /** Porcentaje mensual: el digitado o el que resulta de la cuota pactada. */
+  interes: number;
   interesTotal: number;
   total: number;
   valorCuota: number;
@@ -83,8 +87,12 @@ export function calcularCuotas(e: EntradaCalculo): Calculo {
   const n = Math.min(Math.max(Math.floor(e.numCuotas) || 1, 1), MAX_CUOTAS);
   const meses = n / FRECUENCIAS[e.frecuencia].porMes;
   const monto = Math.max(Math.round(e.monto) || 0, 0);
-  const interesTotal = Math.round((monto * Math.max(e.interes || 0, 0) * meses) / 100);
-  const total = monto + interesTotal;
+  const pactada = e.forma === 'cuota' ? Math.max(Math.round(e.cuotaPactada || 0), 0) : 0;
+  const interesTotal = pactada
+    ? Math.max(pactada * n - monto, 0)
+    : Math.round((monto * Math.max(e.interes || 0, 0) * meses) / 100);
+  const total = pactada ? pactada * n : monto + interesTotal;
+  const interes = pactada && monto ? Math.round((interesTotal / monto / meses) * 10000) / 100 : Math.max(e.interes || 0, 0);
 
   let valores: number[];
   let intereses: number[];
@@ -92,7 +100,7 @@ export function calcularCuotas(e: EntradaCalculo): Calculo {
     intereses = repartir(interesTotal, n);
     valores = intereses.map((v, i) => (i === n - 1 ? v + monto : v));
   } else {
-    valores = repartir(total, n);
+    valores = pactada ? Array<number>(n).fill(pactada) : repartir(total, n);
     let acumulado = 0;
     let repartido = 0;
     intereses = valores.map((valor) => {
@@ -111,7 +119,7 @@ export function calcularCuotas(e: EntradaCalculo): Calculo {
     interes: intereses[i],
   }));
 
-  return { meses, interesTotal, total, valorCuota: valores[0], valorUltima: valores[n - 1], cuotas };
+  return { meses, interes, interesTotal, total, valorCuota: valores[0], valorUltima: valores[n - 1], cuotas };
 }
 
 export type EstadoCuota = 'pagada' | 'vencida' | 'hoy' | 'parcial' | 'pendiente';

@@ -131,3 +131,12 @@ test('los domingos no se cobra', () => {
     assert.equal(new Set(c.cuotas.map((x) => x.fecha)).size, 60, frecuencia);
   }
 });
+
+test('préstamo que ya venía: la cuota pactada manda', () => {
+  const c = calcularCuotas({ monto: 500000, interes: 0, frecuencia: 'semanal', forma: 'cuota', numCuotas: 4, fechaInicio: '2026-12-07', cuotaPactada: 150000 });
+  assert.deepEqual(c.cuotas.map((q) => q.valor), [150000, 150000, 150000, 150000]);
+  assert.equal(c.total, 600000);
+  assert.equal(c.interesTotal, 100000);
+  assert.equal(c.interes, 20);
+  assert.equal(c.cuotas.reduce((s, q) => s + q.interes, 0), 100000);
+});

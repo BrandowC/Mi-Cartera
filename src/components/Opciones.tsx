@@ -131,7 +131,7 @@ export function Contador({ etiqueta, valor, onChange, min = 1, max = 999, error 
         <TextInput
           accessibilityLabel={etiqueta}
           keyboardType="number-pad"
-          value={valor ? String(valor) : ''}
+          value={valor || min === 0 ? String(valor) : ''}
           onChangeText={(t) => onChange(Math.min(Number(soloDigitos(t)), max))}
           style={{
             flex: 1,

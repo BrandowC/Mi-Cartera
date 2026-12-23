@@ -9,7 +9,8 @@ export const nuevoId = () => Crypto.randomUUID();
 const ahora = () => new Date().toISOString();
 
 export type DatosCliente = Omit<Cliente, 'id' | 'creado'>;
-export type DatosPrestamo = EntradaCalculo & { clienteId: string };
+/** `cuotasPagadas`: las que el cliente ya había pagado antes de anotar el préstamo en la app. */
+export type DatosPrestamo = EntradaCalculo & { clienteId: string; cuotasPagadas?: number };
 export type DatosFondo = Omit<Fondo, 'id' | 'creado'>;
 
 export async function guardarCliente(datos: DatosCliente, id?: string): Promise<string> {
@@ -52,7 +53,7 @@ async function insertarPrestamo(base: Parameters<Parameters<typeof transaccion>[
     id: nuevoId(),
     clienteId: datos.clienteId,
     monto: datos.monto,
-    interes: datos.interes,
+    interes: calculo.interes,
     frecuencia: datos.frecuencia,
     forma: datos.forma,
     numCuotas: calculo.cuotas.length,
@@ -64,6 +65,19 @@ async function insertarPrestamo(base: Parameters<Parameters<typeof transaccion>[
   await insertar(base, 'prestamos', prestamo);
   for (const cuota of calculo.cuotas) {
     await insertar(base, 'cuotas', { ...cuota, id: nuevoId(), prestamoId: prestamo.id });
+  }
+  // Lo ya pagado queda con la fecha de cada cuota, para que no cuente como cobro de hoy.
+  const hoy = hoyISO();
+  for (const cuota of calculo.cuotas.slice(0, datos.cuotasPagadas ?? 0)) {
+    await insertar(base, 'pagos', {
+      id: nuevoId(),
+      prestamoId: prestamo.id,
+      valor: cuota.valor,
+      fecha: cuota.fecha < hoy ? cuota.fecha : hoy,
+      nota: 'Pagado antes de anotarlo en la app',
+      tipo: 'abono',
+      creado: ahora(),
+    });
   }
   return prestamo.id;
 }

@@ -5,7 +5,7 @@ import { Asistente } from '@/components/Asistente';
 import { Avatar, Aviso, Buscador, Dato } from '@/components/Basicos';
 import { Boton } from '@/components/Boton';
 import {
-  PasoCuotas, PasoMonto, calculoDe, datosDeResumen, entradaDe, validarCuotas, validarMontoInteres,
+  PasoCuotas, PasoMonto, calculoDe, datosDeResumen, entradaDe, validarCuotas, validarMontoInteres, saldoDe,
   type Condiciones, type ErroresCondiciones,
 } from '@/components/CondicionesPrestamo';
 import { EstadoVacio } from '@/components/EstadoVacio';
@@ -23,7 +23,7 @@ import { formatCOP, formatCedula, normalizar, soloDigitos } from '@/utils/format
 import { haptica } from '@/utils/haptica';
 import { FRECUENCIAS } from '@/utils/prestamos';
 
-const PREGUNTAS = ['¿A quién le vas a prestar?', '¿Cuánto y a qué interés?', '¿En cuántas cuotas?', 'Revisa antes de confirmar'];
+const PREGUNTAS = ['¿A quién le prestas?', '¿Cuánto y a qué interés?', '¿En cuántas cuotas?', 'Revisa antes de confirmar'];
 
 export default function PrestamoNuevo() {
   const c = useTema();
@@ -154,19 +154,25 @@ export default function PrestamoNuevo() {
         </>
       ) : null}
 
-      {paso === 1 ? <PasoMonto valores={valores} cambiar={cambiar} errores={errores} /> : null}
+      {paso === 1 ? <PasoMonto valores={valores} cambiar={cambiar} errores={errores} permitirExistente /> : null}
       {paso === 2 ? <PasoCuotas valores={valores} cambiar={cambiar} errores={errores} /> : null}
 
       {paso === 3 ? (
         <>
           <Tarjeta destacada>
-            <Texto color={SOBRE_CORAL}>Vas a entregar</Texto>
+            <Texto color={SOBRE_CORAL}>{valores.yaVenia ? 'Entregaste' : 'Vas a entregar'}</Texto>
             <Texto tipo="enorme" negrita color={SOBRE_CORAL}>{formatCOP(valores.monto)}</Texto>
             <Texto color={SOBRE_CORAL}>a {cliente?.nombre} el {fechaCorta(valores.fechaInicio)}</Texto>
           </Tarjeta>
           <Tarjeta>
             {datosDeResumen(valores, calculo).map(([etiqueta, valor]) => <Dato key={etiqueta} etiqueta={etiqueta} valor={valor} />)}
             <Dato etiqueta="Total a pagar" valor={formatCOP(calculo.total)} fuerte />
+            {valores.yaVenia ? (
+              <>
+                <Dato etiqueta="Cuotas ya pagadas" valor={String(entradaDe(valores).cuotasPagadas)} />
+                <Dato etiqueta="Todavía te debe" valor={formatCOP(saldoDe(valores, calculo))} fuerte />
+              </>
+            ) : null}
           </Tarjeta>
           <Tarjeta>
             <Texto negrita>Tabla de cuotas</Texto>

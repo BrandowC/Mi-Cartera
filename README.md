@@ -192,6 +192,7 @@ Ambas piden política de privacidad, capturas de pantalla y declarar qué datos 
 - **Fechas:** la primera cuota es un periodo después de la entrega. Semanal = 7 días (el mismo día de la semana).
 - **Redondeo:** las cuotas se redondean a $100 y la diferencia queda en la última.
 - **Abonos:** se aplican a las cuotas de la más antigua a la más nueva.
+- **Préstamos que ya venían:** en *Nuevo préstamo* se puede escoger *Uno que ya venía*, poner la fecha en que se entregó la plata, el valor de la cuota (opcional) y cuántas cuotas ya pagaron. Esos pagos quedan con la fecha de cada cuota.
 - **Renovación:** si se descuenta el saldo, se descuenta completo (incluye intereses que aún no vencían) y el préstamo anterior queda pagado.
 - **Ganancia:** la parte de interés de lo que te han pagado, incluido lo descontado en renovaciones.
 
