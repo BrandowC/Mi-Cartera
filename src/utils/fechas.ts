@@ -83,3 +83,9 @@ export function saludo(hora = new Date().getHours()): string {
   if (hora < 19) return 'Buenas tardes';
   return 'Buenas noches';
 }
+
+/** "07:30" -> "7:30 a. m." */
+export function formatHora(hora: string): string {
+  const [h, m] = hora.split(':').map(Number);
+  return `${h % 12 || 12}:${dos(m)} ${h < 12 ? 'a. m.' : 'p. m.'}`;
+}

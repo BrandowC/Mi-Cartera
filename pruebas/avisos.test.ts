@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DIAS_PROGRAMADOS, planDeAvisos } from '../src/utils/avisos';
+import { resumirFondo } from '../src/utils/fondos';
 import { calcularCuotas, resumirPrestamo } from '../src/utils/prestamos';
 import type { Cuota, Pago, Prestamo } from '../src/utils/tipos';
 
@@ -48,3 +49,20 @@ test('sin cobros no hay avisos y nunca pasa del límite de días', () => {
   const lejos = planDeAvisos([resumen('2026-12-02')], '2026-12-02', new Date(2026, 11, 2, 6), 8);
   assert.ok(lejos.every((a) => a.cuando.getTime() < new Date(2026, 11, 2 + DIAS_PROGRAMADOS).getTime()));
 });
+
+test('cada préstamo avisa a su hora y los prestamistas también tienen aviso', () => {
+  const conHora = resumirPrestamo({ ...prestamo, horaCobro: '07:30' }, cuotas, [], '2026-12-02');
+  const fondo = resumirFondo({ id: 'f1', nombre: 'Ana', telefono: '', monto: 1_000_000, interes: 3, fecha: '2026-11-10', notas: '', creado: '' }, [], '2026-12-02');
+  const avisos = planDeAvisos([conHora], '2026-12-02', new Date(2026, 11, 2, 6), 8, [fondo]);
+  assert.deepEqual(
+    avisos.map((a) => `${a.cuando.getMonth() + 1}/${a.cuando.getDate()} ${a.cuando.getHours()}:${a.cuando.getMinutes()} ${a.titulo}`),
+    ['12/10 8:0 Hoy te toca pagar', '12/16 7:30 Cobro de las 7:30 a. m.', '12/31 7:30 Cobro de las 7:30 a. m.'],
+  );
+});
+
+test('quien ya pagó hoy queda al día y no "por vencer"', () => {
+  const r = resumen('2026-12-16', [{ ...pago(290_000), fecha: '2026-12-16' }]);
+  assert.equal(r.estado, 'aldia');
+  assert.equal(r.pagoHoy, true);
+});
+

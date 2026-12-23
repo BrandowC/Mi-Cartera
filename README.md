@@ -18,7 +18,7 @@ Ninguna clave va en el código ni en GitHub: solo en las variables de entorno de
 5. En el celular abre la dirección de la app. Android: menú > *Instalar app*. iPhone: Safari > Compartir > *Agregar a inicio*.
 
 ### Avisos de cobro en la PWA
-Se activan en *Ajustes > Recordatorios* con la app **instalada** (iPhone: iOS 16.4 o superior). El servidor los envía a su hora, pero en el plan gratis se duerme: crea en <https://cron-job.org> una tarea cada 10 minutos hacia `https://TU-API.onrender.com/avisos/revisar`. En Neon queda solo el texto del aviso (cantidad y valor de los cobros), no los clientes.
+Se activan en *Ajustes > Recordatorios* con la app **instalada** (iPhone: iOS 16.4 o superior). El servidor los envía a su hora, pero en el plan gratis se duerme: crea en <https://cron-job.org> una tarea cada 10 minutos hacia `https://TU-API.onrender.com/avisos/revisar`. En Neon queda solo el texto del aviso (cantidad y valor de los cobros), no los clientes. Cada préstamo puede tener su hora de cobro (los demás usan la general) y también avisa el día en que toca pagar el interés de la plata prestada.
 
 Plan gratis: el servidor se duerme tras 15 minutos sin uso y el primer ingreso puede tardar cerca de un minuto.
 

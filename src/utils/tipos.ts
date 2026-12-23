@@ -31,6 +31,8 @@ export interface Prestamo {
   fechaInicio: string;
   interesTotal: number;
   total: number;
+  /** "HH:MM" a la que se cobra; vacío usa la hora general de los avisos. */
+  horaCobro?: string;
   creado: string;
 }
 
@@ -91,6 +93,8 @@ export type Tema = 'claro' | 'oscuro' | 'sistema';
 export interface Ajustes {
   recordatorios: boolean;
   horaRecordatorio: number;
+  /** Foto de quien usa la app. */
+  fotoPerfil: string;
   tema: Tema;
   bloqueo: boolean;
   biometria: boolean;
@@ -100,6 +104,7 @@ export interface Ajustes {
 export const AJUSTES_INICIALES: Ajustes = {
   recordatorios: false,
   horaRecordatorio: 8,
+  fotoPerfil: '',
   tema: 'oscuro',
   bloqueo: false,
   biometria: false,

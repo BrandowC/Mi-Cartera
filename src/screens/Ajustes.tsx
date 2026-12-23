@@ -6,24 +6,21 @@ import { Boton } from '@/components/Boton';
 import { Chips, Interruptor } from '@/components/Opciones';
 import { Pantalla } from '@/components/Pantalla';
 import { Tarjeta } from '@/components/Tarjeta';
-import { TarjetaPerfil } from '@/components/TarjetaPerfil';
 import { Texto } from '@/components/Texto';
-import { useResumenes } from '@/hooks/useResumenes';
-import { useSesion } from '@/hooks/useSesion';
+import { useResumenFondos, useResumenes } from '@/hooks/useResumenes';
 import { useStore } from '@/hooks/useStore';
 import { exportarExcel } from '@/utils/archivos';
-import { avisar, confirmar, mensajeDeError } from '@/utils/dialogos';
+import { avisar, mensajeDeError } from '@/utils/dialogos';
 import { hayNotificaciones, pedirPermiso, permisoDado, probarAviso, programarRecordatorios } from '@/utils/recordatorios';
 import { activarBiometria, estadoBiometria, type EstadoBiometria } from '@/utils/seguridad';
 
 export default function Ajustes() {
   const ajustes = useStore((s) => s.ajustes);
   const cambiar = useStore((s) => s.cambiarAjustes);
-  const usuario = useSesion((s) => s.usuario);
-  const salir = useSesion((s) => s.salir);
   const [biometria, setBiometria] = useState<EstadoBiometria | null>(null);
   const [exportando, setExportando] = useState(false);
   const resumenes = useResumenes();
+  const fondos = useResumenFondos();
   const [permiso, setPermiso] = useState(permisoDado);
 
   useEffect(() => {
@@ -40,7 +37,7 @@ export default function Ajustes() {
     await cambiar({ recordatorios: activar });
     setPermiso(permisoDado());
     // En la web el ajuste puede no cambiar (ya estaba activado) y aun así falta registrar el celular.
-    if (Platform.OS === 'web' && activar) await programarRecordatorios(resumenes, useStore.getState().hoy, true, ajustes.horaRecordatorio);
+    if (Platform.OS === 'web' && activar) await programarRecordatorios(resumenes, useStore.getState().hoy, true, ajustes.horaRecordatorio, fondos);
   };
 
   const probar = async () => {
@@ -75,12 +72,6 @@ export default function Ajustes() {
     }
   };
 
-  const cerrarSesion = async () => {
-    if (!(await confirmar('¿Cerrar sesión?', 'Tus datos se quedan guardados en este celular.', 'Cerrar sesión'))) return;
-    router.replace('/');
-    await salir();
-  };
-
   return (
     <Pantalla titulo="Ajustes" subtitulo="Personaliza tu app">
       <Boton icono="wallet" titulo="Plata que me prestaron" onPress={() => router.push('/capital')} />
@@ -98,7 +89,7 @@ export default function Ajustes() {
               />
             ) : null}
             <Texto tipo="pequena" suave>
-              Suena a esa hora solo los días en que vence alguna cuota. Un día sin cobros no avisa. Si hay plata atrasada, el aviso también la menciona. Si ya cobraste, no avisa.
+              Cada préstamo puede tener su propia hora; los que no la tienen avisan a esta. Solo suena los días en que vence una cuota o te toca pagar un interés. Si hay plata atrasada, el aviso también la menciona. Si ya cobraste, no avisa.
             </Texto>
             {Platform.OS === 'web' && ajustes.recordatorios && permiso ? (
               <Boton variante="secundario" icono="notifications" titulo="Enviar aviso de prueba" onPress={probar} />
@@ -132,16 +123,6 @@ export default function Ajustes() {
           <Texto tipo="pequena" suave>Activa el PIN para poder entrar también con huella o Face ID.</Texto>
         )}
       </Tarjeta>
-
-      <Seccion titulo="Mi perfil" />
-      <TarjetaPerfil
-        nombre={usuario?.nombre ?? ''}
-        correo={usuario?.correo ?? ''}
-        onNombre={() => router.push('/cuenta?modo=nombre')}
-        onClave={() => router.push('/cuenta?modo=clave')}
-        onSalir={cerrarSesion}
-        onEliminar={() => router.push('/cuenta?modo=eliminar')}
-      />
 
       <Seccion titulo="Excel" />
       <Tarjeta>

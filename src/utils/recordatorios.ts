@@ -1,6 +1,7 @@
 /** Notificaciones locales de los cobros de cada día (no necesitan internet). */
 import { Platform } from 'react-native';
 import { planDeAvisos } from './avisos';
+import type { ResumenFondo } from './fondos';
 import type { Resumen } from './prestamos';
 
 const CANAL = 'cobros';
@@ -38,13 +39,13 @@ export async function pedirPermiso(): Promise<boolean> {
   }
 }
 
-async function reprogramar(resumenes: Resumen[], hoy: string, activo: boolean, hora: number): Promise<void> {
+async function reprogramar(resumenes: Resumen[], hoy: string, activo: boolean, hora: number, fondos: ResumenFondo[]): Promise<void> {
   const N = modulo();
   // Siempre se borra lo anterior: así un cobro ya pagado no avisa.
   await N.cancelAllScheduledNotificationsAsync();
   if (!activo) return;
 
-  for (const aviso of planDeAvisos(resumenes, hoy, new Date(), hora)) {
+  for (const aviso of planDeAvisos(resumenes, hoy, new Date(), hora, fondos)) {
     await N.scheduleNotificationAsync({
       content: { title: aviso.titulo, body: aviso.cuerpo },
       trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: aviso.cuando, channelId: CANAL },
@@ -58,10 +59,10 @@ export const permisoDado = () => true;
 
 let cola: Promise<void> = Promise.resolve();
 
-export function programarRecordatorios(resumenes: Resumen[], hoy: string, activo: boolean, hora: number): Promise<void> {
+export function programarRecordatorios(resumenes: Resumen[], hoy: string, activo: boolean, hora: number, fondos: ResumenFondo[] = []): Promise<void> {
   if (!hayNotificaciones) return Promise.resolve();
   cola = cola
-    .then(() => reprogramar(resumenes, hoy, activo, hora))
+    .then(() => reprogramar(resumenes, hoy, activo, hora, fondos))
     .catch((e) => console.warn('No se pudieron programar los recordatorios', e));
   return cola;
 }

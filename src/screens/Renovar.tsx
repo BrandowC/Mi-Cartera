@@ -54,6 +54,7 @@ function Formulario({ resumen, nombre, alGuardar }: { resumen: Resumen; nombre: 
     forma: anterior.forma,
     numCuotas: anterior.numCuotas,
     fechaInicio: hoy,
+    horaCobro: anterior.horaCobro ?? '',
   };
 
   const [indice, setIndice] = useState(0);

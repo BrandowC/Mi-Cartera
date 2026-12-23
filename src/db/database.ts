@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS clientes (
 CREATE TABLE IF NOT EXISTS prestamos (
   id TEXT PRIMARY KEY, clienteId TEXT NOT NULL, monto INTEGER NOT NULL, interes REAL NOT NULL,
   frecuencia TEXT NOT NULL, forma TEXT NOT NULL, numCuotas INTEGER NOT NULL, fechaInicio TEXT NOT NULL,
-  interesTotal INTEGER NOT NULL, total INTEGER NOT NULL, creado TEXT NOT NULL, borrado TEXT
+  interesTotal INTEGER NOT NULL, total INTEGER NOT NULL, creado TEXT NOT NULL, borrado TEXT,
+  horaCobro TEXT NOT NULL DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS cuotas (
   id TEXT PRIMARY KEY, prestamoId TEXT NOT NULL, numero INTEGER NOT NULL, fecha TEXT NOT NULL,
@@ -44,7 +45,7 @@ export type Tabla = keyof Datos;
 /** Columnas de cada tabla: sirven para guardar y para validar las copias de seguridad. */
 export const COLUMNAS: Record<Tabla, string[]> = {
   clientes: ['id', 'nombre', 'cedula', 'celular', 'celular2', 'direccion', 'barrio', 'ciudad', 'refNombre', 'refTelefono', 'foto', 'notas', 'creado'],
-  prestamos: ['id', 'clienteId', 'monto', 'interes', 'frecuencia', 'forma', 'numCuotas', 'fechaInicio', 'interesTotal', 'total', 'creado'],
+  prestamos: ['id', 'clienteId', 'monto', 'interes', 'frecuencia', 'forma', 'numCuotas', 'fechaInicio', 'interesTotal', 'total', 'creado', 'horaCobro'],
   cuotas: ['id', 'prestamoId', 'numero', 'fecha', 'valor', 'interes'],
   pagos: ['id', 'prestamoId', 'valor', 'fecha', 'nota', 'tipo', 'creado'],
   renovaciones: ['id', 'clienteId', 'prestamoAnteriorId', 'prestamoNuevoId', 'saldoDescontado', 'efectivoEntregado', 'fecha'],
@@ -74,6 +75,11 @@ export function db(): Promise<SQLite.SQLiteDatabase> {
       const base = await SQLite.openDatabaseAsync(archivo);
       await base.execAsync('PRAGMA journal_mode = WAL;');
       await base.execAsync(ESQUEMA);
+      // Las bases creadas antes no traen la hora de cobro.
+      const columnas = await base.getAllAsync<{ name: string }>('PRAGMA table_info(prestamos)', []);
+      if (!columnas.some((c) => c.name === 'horaCobro')) {
+        await base.execAsync("ALTER TABLE prestamos ADD COLUMN horaCobro TEXT NOT NULL DEFAULT ''");
+      }
       return base;
     })().catch((error) => {
       conexion = null;

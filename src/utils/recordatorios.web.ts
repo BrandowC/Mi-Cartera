@@ -5,6 +5,7 @@
 import { pedir } from '@/auth/api';
 import { pedirConSesion } from '@/hooks/useSesion';
 import { planDeAvisos } from './avisos';
+import type { ResumenFondo } from './fondos';
 import type { Resumen } from './prestamos';
 
 export const hayNotificaciones =
@@ -23,7 +24,7 @@ const aBytes = (base64: string) => {
   return Uint8Array.from(atob(limpio), (c) => c.charCodeAt(0));
 };
 
-async function reprogramar(resumenes: Resumen[], hoy: string, activo: boolean, hora: number): Promise<void> {
+async function reprogramar(resumenes: Resumen[], hoy: string, activo: boolean, hora: number, fondos: ResumenFondo[]): Promise<void> {
   const registro = await navigator.serviceWorker.getRegistration();
   if (!registro) return;
   let suscripcion = await registro.pushManager.getSubscription();
@@ -40,16 +41,16 @@ async function reprogramar(resumenes: Resumen[], hoy: string, activo: boolean, h
     const { llave } = await pedir<{ llave: string }>('/avisos/llave', undefined, { metodo: 'GET' });
     suscripcion = await (await navigator.serviceWorker.ready).pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: aBytes(llave) });
   }
-  const avisos = planDeAvisos(resumenes, hoy, new Date(), hora).map((a) => ({ cuando: a.cuando.toISOString(), titulo: a.titulo, cuerpo: a.cuerpo }));
+  const avisos = planDeAvisos(resumenes, hoy, new Date(), hora, fondos).map((a) => ({ cuando: a.cuando.toISOString(), titulo: a.titulo, cuerpo: a.cuerpo }));
   await pedirConSesion('/avisos', { suscripcion: suscripcion.toJSON(), avisos });
 }
 
 let cola: Promise<void> = Promise.resolve();
 
-export function programarRecordatorios(resumenes: Resumen[], hoy: string, activo: boolean, hora: number): Promise<void> {
+export function programarRecordatorios(resumenes: Resumen[], hoy: string, activo: boolean, hora: number, fondos: ResumenFondo[] = []): Promise<void> {
   if (!hayNotificaciones) return Promise.resolve();
   cola = cola
-    .then(() => reprogramar(resumenes, hoy, activo, hora))
+    .then(() => reprogramar(resumenes, hoy, activo, hora, fondos))
     .catch((e) => console.warn('No se pudieron programar los recordatorios', e));
   return cola;
 }

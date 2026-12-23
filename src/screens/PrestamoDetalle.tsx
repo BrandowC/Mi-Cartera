@@ -6,10 +6,11 @@ import { EstadoVacio } from '@/components/EstadoVacio';
 import { BarraCohete } from '@/components/BarraCohete';
 import { NumeroAnimado } from '@/components/NumeroAnimado';
 import { Pantalla, volver } from '@/components/Pantalla';
+import { SelectorHora } from '@/components/SelectorHora';
 import { TablaCuotas } from '@/components/TablaCuotas';
 import { Tarjeta } from '@/components/Tarjeta';
 import { Texto } from '@/components/Texto';
-import { borrarPrestamo } from '@/db/repositorio';
+import { borrarPrestamo, cambiarHoraCobro } from '@/db/repositorio';
 import { useAviso } from '@/hooks/useAviso';
 import { useResumenes } from '@/hooks/useResumenes';
 import { useStore } from '@/hooks/useStore';
@@ -31,6 +32,7 @@ export default function PrestamoDetalle() {
   const pagos = useStore((s) => s.pagos);
   const renovaciones = useStore((s) => s.renovaciones);
   const ejecutar = useStore((s) => s.ejecutar);
+  const avisosActivos = useStore((s) => s.ajustes.recordatorios);
   const mostrar = useAviso((s) => s.mostrar);
   const cliente = clientes.find((x) => x.id === resumen?.prestamo.clienteId);
 
@@ -68,7 +70,7 @@ export default function PrestamoDetalle() {
       <Tarjeta>
         <Insignia
           estado={resumen.estado}
-          texto={resumen.estado === 'mora' ? `En mora: ${plural(resumen.diasAtraso, 'día', 'días')}` : undefined}
+          texto={resumen.estado === 'mora' ? `En mora: ${plural(resumen.diasAtraso, 'día', 'días')}` : resumen.estado === 'aldia' && resumen.pagoHoy ? 'Pagó hoy' : undefined}
         />
         <Texto suave>Saldo pendiente</Texto>
         <NumeroAnimado valor={resumen.saldo} tipo="enorme" negrita />
@@ -101,6 +103,13 @@ export default function PrestamoDetalle() {
         <Tarjeta etiqueta="Ver préstamo nuevo" onPress={() => router.push(`/prestamo/${renovadoEn.prestamoNuevoId}`)}>
           <Texto negrita>Renovado el {fechaCorta(renovadoEn.fecha)}</Texto>
           <Texto tipo="pequena" suave>Toca para ver el préstamo nuevo.</Texto>
+        </Tarjeta>
+      ) : null}
+
+      {resumen.saldo > 0 ? (
+        <Tarjeta>
+          <SelectorHora valor={p.horaCobro ?? ''} onChange={(hora) => ejecutar(() => cambiarHoraCobro(p.id, hora))} />
+          {!avisosActivos ? <Boton compacto variante="texto" icono="notifications" titulo="Activar los avisos en Ajustes" onPress={() => router.push('/ajustes')} /> : null}
         </Tarjeta>
       ) : null}
 

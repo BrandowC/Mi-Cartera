@@ -250,7 +250,7 @@ export async function crearApp({ config, db, enviarCodigo, leerImagen, enviarAvi
     const p256dh = texto(keys?.p256dh);
     const auth = texto(keys?.auth);
     if (!direccionPermitida(texto(endpoint)) || !p256dh || !auth) throw new Fallo(400, 'No se pudo registrar este celular para los avisos.');
-    const lista = (Array.isArray(req.body.avisos) ? req.body.avisos.slice(0, 40) : [])
+    const lista = (Array.isArray(req.body.avisos) ? req.body.avisos.slice(0, 60) : [])
       .map((a) => ({ cuando: new Date(a?.cuando), titulo: texto(a?.titulo), cuerpo: texto(a?.cuerpo) }))
       .filter((a) => !Number.isNaN(a.cuando.getTime()) && a.cuando > new Date() && a.titulo);
     await db.filas(

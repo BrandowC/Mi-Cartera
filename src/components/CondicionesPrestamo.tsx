@@ -1,5 +1,5 @@
 /** Campos de condiciones que comparten el préstamo nuevo y la renovación. */
-import { hoyISO } from '@/utils/fechas';
+import { formatHora, hoyISO } from '@/utils/fechas';
 import { formatCOP, formatPorcentaje, parsePorcentaje, plural } from '@/utils/formato';
 import { FORMAS, FRECUENCIAS, LISTA_FRECUENCIAS, MAX_CUOTAS, TASA_REFERENCIA, calcularCuotas, type Calculo } from '@/utils/prestamos';
 import type { FormaCobro, Frecuencia } from '@/utils/tipos';
@@ -7,6 +7,7 @@ import { Aviso, Dato } from './Basicos';
 import { CampoDinero, CampoPorcentaje } from './Campos';
 import { Chips, Contador, Opciones } from './Opciones';
 import { SelectorFecha } from './SelectorFecha';
+import { SelectorHora } from './SelectorHora';
 import { Tarjeta } from './Tarjeta';
 
 export interface Condiciones {
@@ -20,6 +21,7 @@ export interface Condiciones {
   yaVenia?: boolean;
   cuotaPactada?: number;
   cuotasPagadas?: number;
+  horaCobro?: string;
 }
 
 export type ErroresCondiciones = Partial<Record<keyof Condiciones, string>>;
@@ -153,6 +155,7 @@ export function PasoCuotas({ valores, cambiar, errores }: { valores: Condiciones
           />
         </>
       ) : null}
+      <SelectorHora valor={valores.horaCobro ?? ''} onChange={(horaCobro) => cambiar({ horaCobro })} />
       {valores.numCuotas > 0 ? (
         <Tarjeta>
           <Dato etiqueta="Valor de cada cuota" valor={formatCOP(calculo.valorCuota)} fuerte />
@@ -187,5 +190,6 @@ export function datosDeResumen(c: Condiciones, calculo: Calculo): [string, strin
     ['Frecuencia', FRECUENCIAS[c.frecuencia].nombre],
     ['Forma de cobro', FORMAS[c.forma].nombre],
     ['Cuotas', valores],
+    ['Hora de cobro', c.horaCobro ? formatHora(c.horaCobro) : 'La general de los avisos'],
   ];
 }

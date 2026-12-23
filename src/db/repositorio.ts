@@ -10,7 +10,7 @@ const ahora = () => new Date().toISOString();
 
 export type DatosCliente = Omit<Cliente, 'id' | 'creado'>;
 /** `cuotasPagadas`: las que el cliente ya había pagado antes de anotar el préstamo en la app. */
-export type DatosPrestamo = EntradaCalculo & { clienteId: string; cuotasPagadas?: number };
+export type DatosPrestamo = EntradaCalculo & { clienteId: string; cuotasPagadas?: number; horaCobro?: string };
 export type DatosFondo = Omit<Fondo, 'id' | 'creado'>;
 
 export async function guardarCliente(datos: DatosCliente, id?: string): Promise<string> {
@@ -60,6 +60,7 @@ async function insertarPrestamo(base: Parameters<Parameters<typeof transaccion>[
     fechaInicio: datos.fechaInicio,
     interesTotal: calculo.interesTotal,
     total: calculo.total,
+    horaCobro: datos.horaCobro ?? '',
     creado: ahora(),
   };
   await insertar(base, 'prestamos', prestamo);
@@ -80,6 +81,12 @@ async function insertarPrestamo(base: Parameters<Parameters<typeof transaccion>[
     });
   }
   return prestamo.id;
+}
+
+export async function cambiarHoraCobro(prestamoId: string, horaCobro: string): Promise<void> {
+  await transaccion(async (base) => {
+    await base.runAsync('UPDATE prestamos SET horaCobro = ? WHERE id = ?', [horaCobro, prestamoId]);
+  });
 }
 
 export async function crearPrestamo(datos: DatosPrestamo): Promise<string> {

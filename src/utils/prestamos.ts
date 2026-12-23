@@ -148,6 +148,8 @@ export interface Resumen {
   interesCobrado: number;
   estado: EstadoPrestamo;
   casiPagado: boolean;
+  /** Ya abonó hoy y no le queda nada vencido ni para hoy. */
+  pagoHoy: boolean;
 }
 
 /** Interés incluido en los primeros `pagado` pesos del préstamo. */
@@ -187,10 +189,11 @@ export function resumirPrestamo(prestamo: Prestamo, cuotas: Cuota[], pagos: Pago
   const paraHoy = vencido + conEstado.filter((c) => c.estado === 'hoy').reduce((s, c) => s + c.falta, 0);
   const proxima = conEstado.find((c) => c.falta > 0);
 
+  const pagoHoy = paraHoy <= 0 && pagos.some((p) => p.tipo === 'abono' && p.fecha === hoy);
   let estado: EstadoPrestamo = 'aldia';
   if (saldo <= 0) estado = pagos.some((p) => p.tipo === 'renovacion') ? 'renovado' : 'pagado';
   else if (vencidas.length) estado = 'mora';
-  else if (proxima && diasEntre(hoy, proxima.fecha) <= 2) estado = 'porvencer';
+  else if (!pagoHoy && proxima && diasEntre(hoy, proxima.fecha) <= 2) estado = 'porvencer';
 
   const cuotasPagadas = conEstado.filter((c) => c.estado === 'pagada').length;
 
@@ -206,6 +209,7 @@ export function resumirPrestamo(prestamo: Prestamo, cuotas: Cuota[], pagos: Pago
     proxima,
     interesCobrado: interesIncluido(ordenadas, pagado),
     estado,
+    pagoHoy,
     casiPagado: saldo > 0 && (conEstado.length - cuotasPagadas <= 1 || pagado >= prestamo.total * 0.75),
   };
 }

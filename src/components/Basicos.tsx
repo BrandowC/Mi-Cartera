@@ -15,7 +15,8 @@ import { Texto } from './Texto';
 export function Avatar({ nombre, foto, tamano = 52 }: { nombre: string; foto?: string; tamano?: number }) {
   const c = useTema();
   const estilo = { width: tamano, height: tamano, borderRadius: tamano / 2 };
-  if (foto) return <Image source={{ uri: uriDeFoto(foto) }} style={[estilo, { backgroundColor: c.suave }]} accessibilityLabel={`Foto de ${nombre}`} />;
+  const uri = foto ? uriDeFoto(foto) : '';
+  if (uri) return <Image source={{ uri }} style={[estilo, { backgroundColor: c.suave }]} accessibilityLabel={`Foto de ${nombre}`} />;
   return (
     <View style={[estilo, { overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }]}>
       <LinearGradient colors={degradadoCoral} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />

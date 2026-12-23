@@ -15,7 +15,7 @@ import { Notificacion } from '@/components/Notificacion';
 import { Texto } from '@/components/Texto';
 import { usarBase } from '@/db/database';
 import { useAviso } from '@/hooks/useAviso';
-import { useResumenes } from '@/hooks/useResumenes';
+import { useResumenFondos, useResumenes } from '@/hooks/useResumenes';
 import { useSesion } from '@/hooks/useSesion';
 import { useStore } from '@/hooks/useStore';
 import { useTema } from '@/hooks/useTema';
@@ -47,6 +47,7 @@ export default function Raiz() {
   const ajustes = useStore((s) => s.ajustes);
   const hoy = useStore((s) => s.hoy);
   const resumenes = useResumenes();
+  const fondos = useResumenFondos();
   const [bloqueada, setBloqueada] = useState<boolean | null>(null);
   const salida = useRef(0);
 
@@ -130,8 +131,8 @@ export default function Raiz() {
   }, [bloqueada]);
 
   useEffect(() => {
-    if (listo) programarRecordatorios(resumenes, hoy, ajustes.recordatorios, ajustes.horaRecordatorio);
-  }, [listo, resumenes, hoy, ajustes.recordatorios, ajustes.horaRecordatorio]);
+    if (listo) programarRecordatorios(resumenes, hoy, ajustes.recordatorios, ajustes.horaRecordatorio, fondos);
+  }, [listo, resumenes, fondos, hoy, ajustes.recordatorios, ajustes.horaRecordatorio]);
 
   const abrir = useCallback(() => setBloqueada(false), []);
   const olvidePin = useCallback(async () => {

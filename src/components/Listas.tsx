@@ -28,7 +28,7 @@ export function TarjetaPrestamo({ resumen, cliente, indice }: { resumen: Resumen
         </View>
         <Insignia
           estado={resumen.estado}
-          texto={resumen.estado === 'mora' ? `Mora ${plural(resumen.diasAtraso, 'día', 'días')}` : undefined}
+          texto={resumen.estado === 'mora' ? `Mora ${plural(resumen.diasAtraso, 'día', 'días')}` : resumen.estado === 'aldia' && resumen.pagoHoy ? 'Pagó hoy' : undefined}
         />
       </View>
       <BarraCohete parte={resumen.pagado} total={p.total} mora={resumen.estado === 'mora'} />

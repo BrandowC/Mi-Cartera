@@ -42,6 +42,7 @@ function Fila({ emoji, titulo, color, peligro, onPress }: FilaProps) {
 interface Props {
   nombre: string;
   correo: string;
+  foto?: string;
   onNombre: () => void;
   onClave: () => void;
   onSalir: () => void;
@@ -49,15 +50,15 @@ interface Props {
 }
 
 /** Perfil de la cuenta: foto con inicial, nombre, correo y acciones con colores. */
-export function TarjetaPerfil({ nombre, correo, onNombre, onClave, onSalir, onEliminar }: Props) {
+export function TarjetaPerfil({ nombre, correo, foto, onNombre, onClave, onSalir, onEliminar }: Props) {
   const c = useTema();
   const linea = <View style={{ height: 1, backgroundColor: c.borde, marginLeft: 72 }} />;
   return (
     <View style={{ borderRadius: radio.l, overflow: 'hidden', backgroundColor: c.tarjeta, borderWidth: 1, borderColor: c.borde }}>
       <LinearGradient colors={[marca.medio, marca.menta]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ height: 76 }} />
-      <View style={{ alignItems: 'center', marginTop: -40, paddingHorizontal: espacio.l, paddingBottom: espacio.l, gap: 2 }}>
-        <View style={{ padding: 4, borderRadius: 48, backgroundColor: c.tarjeta }}>
-          <Avatar nombre={nombre || correo} tamano={80} />
+      <View style={{ alignItems: 'center', marginTop: -48, paddingHorizontal: espacio.l, paddingBottom: espacio.l, gap: 2 }}>
+        <View style={{ padding: 4, borderRadius: 56, backgroundColor: c.tarjeta }}>
+          <Avatar nombre={nombre || correo} foto={foto} tamano={96} />
         </View>
         <Texto tipo="titulo" negrita style={{ marginTop: espacio.s }}>{nombre || 'Tu cuenta'}</Texto>
         <Texto suave>{correo}</Texto>

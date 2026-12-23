@@ -16,7 +16,7 @@ import { useStore } from '@/hooks/useStore';
 import { useTema } from '@/hooks/useTema';
 import { SOBRE_CLARO, SOBRE_CORAL, degradadoAmbar, degradadoCoral, degradadoMenta, espacio, radio } from '@/theme/theme';
 import { whatsapp } from '@/utils/contacto';
-import { diaCorto, fechaLarga, nombreMes, saludo } from '@/utils/fechas';
+import { diaCorto, fechaCorta, fechaLarga, nombreMes, saludo } from '@/utils/fechas';
 import { formatCOP, formatCorto, plural } from '@/utils/formato';
 import { mensajeRecordatorio } from '@/utils/mensajes';
 import { calcularTablero, razon, type FilaAgenda } from '@/utils/tablero';
@@ -155,6 +155,7 @@ export default function Inicio() {
   const debo = fondos.reduce((s, f) => s + f.capitalPendiente, 0);
   const interesMes = fondos.reduce((s, f) => s + f.interesMensual, 0);
   const interesPagado = fondos.reduce((s, f) => s + f.interesPagado, 0);
+  const proximoPago = fondos.filter((f) => f.capitalPendiente > 0).map((f) => f.proximaFecha).sort()[0];
   const porcentaje = (n: number) => `${Math.round(razon(n, t.estados.total) * 100)}%`;
   const verClientes = (filtro: string) => router.push({ pathname: '/clientes', params: { filtro } });
   const agenda = todaLaAgenda ? t.agenda : t.agenda.slice(0, AGENDA_VISIBLE);
@@ -168,6 +169,20 @@ export default function Inicio() {
           <Boton icono="person-add" titulo="Crear cliente" onPress={() => router.push('/cliente/nuevo')} />
         </Tarjeta>
       ) : null}
+
+      <Tarjeta indice={0} etiqueta="Plata que me prestaron" onPress={() => router.push('/capital')}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.m }}>
+          <Ionicons name="wallet" size={30} color={c.acento} />
+          <View style={{ flex: 1 }}>
+            <Texto negrita>Plata que me prestaron</Texto>
+            <Texto tipo="pequena" suave>
+              {debo > 0 ? `Debes ${formatCOP(debo)} · interés al mes ${formatCOP(interesMes)}` : 'Lleva la cuenta de lo que debes tú'}
+            </Texto>
+            {proximoPago ? <Texto tipo="pequena" negrita color={c.acento}>Próximo pago: {fechaCorta(proximoPago)}</Texto> : null}
+          </View>
+          <Ionicons name="chevron-forward" size={22} color={c.acento} />
+        </View>
+      </Tarjeta>
 
       <Tarjeta indice={0}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.l }}>
@@ -230,19 +245,6 @@ export default function Inicio() {
       <Tarjeta indice={6}>
         <Titulo texto="Cobros por mes" detalle="Plata recibida en los últimos 8 meses" />
         <Barras datos={t.meses} />
-      </Tarjeta>
-
-      <Tarjeta indice={7} etiqueta="Plata que me prestaron" onPress={() => router.push('/capital')}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.m }}>
-          <Ionicons name="wallet" size={30} color={c.acento} />
-          <View style={{ flex: 1 }}>
-            <Texto negrita>Plata que me prestaron</Texto>
-            <Texto tipo="pequena" suave>
-              {debo > 0 ? `Debes ${formatCOP(debo)} · interés al mes ${formatCOP(interesMes)}` : 'Lleva la cuenta de lo que debes tú'}
-            </Texto>
-          </View>
-          <Ionicons name="chevron-forward" size={22} color={c.acento} />
-        </View>
       </Tarjeta>
     </Pantalla>
   );
